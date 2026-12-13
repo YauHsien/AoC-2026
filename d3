@@ -1,0 +1,15 @@
+read_file_to_string("i3",String,[]),
+split_string(String,"\n","",Strings), findall(ListOfXs,(member(Str,Strings),findall(X,sub_string(Str,X,1,_,"#"),ListOfXs)),List),
+length(List,LengthOfY),
+findall(Sum,
+ (between(1,LengthOfY,Y1),nth1(Y1,List,L0),member(X0,L0),
+  findall(1,
+   (between(Y1,LengthOfY,Y2),Y2=\=Y1,nth1(Y2,List,L1),member(X1,L1),X1>X0,
+    X3 is X1-(Y2-Y1),Y3 is Y2+(X1-X0),nth1(Y3,List,L3),member(X3,L3),
+    X4 is X0-(Y2-Y1),Y4 is Y1+(X1-X0),nth1(Y4,List,L4),member(X4,L4),
+    %% Y10 is Y1-1,Y20 is Y2-1,Y30 is Y3-1,Y40 is Y4-1,format("~w/~w  ~w/~w  ~w/~w  ~w/~w~n",[X0,Y10,X1,Y20,X3,Y30,X4,Y40])
+    ),
+   ListOf1s),
+  sum_list(ListOf1s,Sum)),
+ ListOfSums),
+sum_list(ListOfSums,Sum).
