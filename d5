@@ -1,0 +1,93 @@
+findall(N,
+(between(1,9999,N),
+ (N-N div 10*10=:=9
+ ;N rem 9=:=0
+ %;number_string(N,S),re_replace("(9)"/g,"1",S,Sr),number_string(R,Sr),R<10000
+ ;o2d(N,O),O<10000
+ ;(M is N div 10*10+9;M is N div 10*9),
+  d2o(M,O),O<10000
+ ;N*2<10000
+)),
+L0),
+sort(L0,L),
+length(L,N),
+sum_list(L,Sum).
+
+
+d2o(Decimal,Octet) :- d2o(Decimal,[],Octet).
+d2o(Octet,Acc,Result) :- Octet<8,!, d([Octet|Acc],Result).
+d2o(Decimal,Acc,Octet) :- Q is Decimal div 8, R is Decimal rem 8, d2o(Q,[R|Acc],Octet).
+d(List,Dicimal) :- d(List,0,Dicimal).
+d([],Acc,Result) :- Result is Acc.
+d([H|T],Acc,R) :- d(T,Acc*10+H,R).
+
+o2d(Decimal,Octet) :- o2d(Decimal,[],Octet).
+o2d(Decimal,Acc,Result) :- Decimal<10,!, o([Decimal|Acc],Result).
+o2d(Octet,Acc,Decimal) :- Q is Octet div 10, R is Octet rem 10, o2d(Q,[R|Acc],Decimal).
+o(List,Octet) :- o(List,0,Octet).
+o([],Acc,Result) :- Result is Acc.
+o([H|T],Acc,R) :- H<8,o(T,Acc*8+H,R).
+
+display(0,Cmd,R) :- string(Cmd),!, split_string(Cmd,"[]","",Cmds), display(0,Cmds,R),!.
+display(N,[],N) :- !.
+display(N,[""|Cmds],R) :- display(N,Cmds,R).
+display(N,[Cmd|Cmds],R) :- cmd(Cmd,N,M), display(M,Cmds,R).
+
+cmd("5",0,5) :- !.
+cmd("5",N,N) :- ground(N),N>999,!.
+cmd("5",N,M) :- var(M),!, M is N*10+5.
+cmd("5",N,M) :- var(N),!, N is M div 10.
+cmd("3",0,3) :- !.
+cmd("3",N,N) :- ground(N),N>999,!.
+cmd("3",N,M) :- var(M),!, M is N*10+3.
+cmd("3",N,M) :- var(N),!, N is M div 10.
+cmd("9",0,9) :- !.
+cmd("9",N,N) :- ground(N),N>999,!.
+cmd("9",N,M) :- var(M),!, M is N*10+9.
+cmd("9",N,M) :- var(N),!, N is M div 10.
+cmd("*6",N,N) :- ground(N),N*6>9999,!.
+cmd("*6",N,M) :- var(M),!, M is N*6.
+cmd("*6",N,M) :- var(N),!, M rem 6=:=0,!, N is M/6.
+cmd("*7",N,N) :- ground(N),N*7>9999,!.
+cmd("*7",N,M) :- var(M),!, M is N*7.
+cmd("*7",N,M) :- var(N),!, M rem 7=:=0,!, N is M/7.
+cmd("*9",N,N) :- ground(N),N*9>9999,!.
+cmd("*9",N,M) :- var(M),!, M is N*9.
+cmd("*9",N,M) :- var(N),!, M rem 9=:=0,!, N is M/9.
+cmd("/3",N,M) :- ground(N),M is N div 3.
+cmd("/3",N,M) :- var(N),M*3<10000, N is M*3.
+cmd("/3",N,M) :- var(N),M*3+1<10000, N is M*3+1.
+cmd("/2",N,M) :- ground(N),N rem 2=:=0,!, M is N/2.
+cmd("/2",N,M) :- ground(N),!, M is (N-1)/2.
+cmd("/2",N,M) :- var(N),M*2<10000, N is M*2.
+cmd("/2",N,M) :- var(N),M*2+1<10000, N is M*2+1.
+cmd("0->9",N,M) :- ground(N), number_string(N,S0), re_replace("(0)"/g,"9",S0,S), number_string(M,S).
+cmd("0->9",N,M) :- var(N), number_string(M,S0), re_replace("(9)"/g,"0",S0,S), number_string(N,S).
+cmd("1->9",N,M) :- ground(N), number_string(N,S0), re_replace("(1)"/g,"9",S0,S), number_string(M,S).
+cmd("1->9",N,M) :- var(N), number_string(M,S0), re_replace("(9)"/g,"1",S0,S), number_string(N,S).
+cmd("oct",N,M) :- var(N),!, o2d(M,N).
+cmd("oct",N,N) :- ground(N),N>4095,!.
+cmd("oct",N,M) :- ground(N),!, d2o(N,M).
+cmd("bksp",N,M) :- ground(N),!, M is N div 10.
+cmd("bksp",N,M) :- var(N),M<1000,!, between(0,9,A), N is M*10+A.
+
+%% Sample commands:
+%% cmds(["9","*9","/2","1->9","oct","bksp"]).
+%% init_remember([remember(0,"*9"),remember(0,"/2"),remember(0,"1->9"),remember(0,"oct"),remember(0,"bksp")]).
+%% My commands:
+cmds(["5","*6","1->9","oct","/3","3","*7","bksp","0->9"]).
+init_remember([remember(0,"*6"),remember(0,"1->9"),remember(0,"oct"),remember(0,"/3"),remember(0,"*7"),remember(0,"bksp"),remember(0,"0->9")]).
+
+:- dynamic remember/2.
+init :- retractall(remember(_,_)), init_remember(Memory), foreach(member(Term,Memory),assertz(Term)).
+
+compile(N) :- init,try_to_display(N,0).
+try_to_display(N,From) :- cmds(Cmds),member(Cmd,Cmds),\+ remember(From,Cmd), try_to(remember(From,Cmd)), (cmd(Cmd,From,From),N is From;cmd(Cmd,From,N),From=\=N;cmd(Cmd,From,R),From=\=R,try_to_display(N,R)).
+
+try_to(Term) :- Term,!.
+try_to(Term) :- assertz(Term).
+
+try(Cmd,From,From) :- cmd(Cmd,From,From),!.
+try(Cmd,From,N) :- cmd(Cmd,From,N).
+
+part_ii_solution(S) :- findall(N,compile(N),L0),sort(L0,L),length(L,N),sum_list(L,S),write(L).
