@@ -1,0 +1,80 @@
+:- dynamic btwn0/3.
+:- dynamic at0/3.
+:- dynamic from0/4.
+setup :-
+retractall(btwn0(_,_,_)),retractall(at0(_,_,_)),retractall(from0(_,_,_,_)),
+read_file_to_string("i7",String,[]), split_string(String,"\n","",Strings),
+foreach((member(Str,Strings),(re_match("([^ ]+) is between ([^ ]+) and ([^ ]+)",Str),re_replace("([^ ]+) is between ([^ ]+) and ([^ ]+)","btwn0('\\2','\\3','\\1')",Str,S);re_match("([^ ]+) is at ([^ ,]+),([^ ]+)",Str),re_replace("([^ ]+) is at ([^ ,]+),([^ ]+)","at0(\\2,\\3,'\\1')",Str,S);re_match("([^ ]+) is ([^ ,]+),([^ ]+) from ([^ ]+)",Str),re_replace("([^ ]+) is ([^ ,]+),([^ ]+) from ([^ ]+)","from0('\\4',\\2,\\3,'\\1')",Str,S)),string_chars(S,C),read_term_from_chars(C,T,[])),assertz(T)).
+
+about(Loc) :- foreach(about0(Loc,[Loc]),true).
+about0(Loc,Described) :- as(Loc,A),\+ member(A,Described),format("~w is ~w.~n",[Loc,A]).
+about0(Loc,Described) :- at0(X,Y,Loc),format("~w is at ~w, ~w.~n",[Loc,X,Y]).
+about0(Loc,Described) :- btwn0(A,B,Loc),format("~w is between ~w and ~w.~n",[Loc,A,B]).
+about0(Loc,Described) :- btwn0(Loc,A,B),format("~w is between ~w and ~w.~n",[B,A,Loc]).
+about0(Loc,Described) :- btwn0(A,Loc,B),format("~w is between ~w and ~w.~n",[B,A,Loc]).
+about0(Loc,Described) :- from0(Loc,Xd,Yd,A),\+ member(A,Described),format("~w is ~w, ~w from ~w.~n",[A,Xd,Yd,Loc]).
+about0(Loc,Described) :- from0(A,Xd0,Yd0,Loc),\+ member(A,Described),Xd is -Xd0,Yd is -Yd0,format("~w is ~w, ~w from ~w.~n",[A,Xd,Yd,Loc]).
+about0(Loc,Described) :- as(Loc,A),\+ member(A,Described),about0(A,[Loc|Described]).
+
+
+as(Loc,AnotherLoc) :- as0(Loc,L), member(AnotherLoc,L).
+as0(Loc,AList) :- findall(A,as(Loc,[],A),L0),sort(L0,AList).
+as(Loc,Acc,AnotherLoc) :- from_as(Loc,AnotherLoc), \+ member(AnotherLoc,Acc).
+as(Loc,Acc,AnotherLoc) :- btwn_as(Loc,AnotherLoc), \+ member(AnotherLoc,Acc).
+as(Loc,Acc,AnotherLoc) :- from_as(Loc,A), \+ member(A,Acc), as(A,[Loc|Acc],AnotherLoc).
+as(Loc,Acc,AnotherLoc) :- btwn_as(Loc,A), \+ member(A,Acc), as(A,[Loc|Acc],AnotherLoc).
+
+at(Loc,X,Y) :- at0(X0,Y0,Loc),X is X0,Y is Y0.
+
+at_as(Loc,AnotherLoc) :- at(Loc,X,Y),at(AnotherLoc,X,Y),Loc\=AnotherLoc.
+
+as_at(Loc,X,Y) :- at(Loc,X,Y).
+as_at(Loc,X,Y) :- as(Loc,A), at(A,X,Y).
+
+from(Loc,Xd,Yd,AnotherLoc) :- from0(Loc,Xd0,Yd0,AnotherLoc),Xd is Xd0, Yd is Yd0.
+from(Loc,Xd,Yd,AnotherLoc) :- from0(AnotherLoc,Xd0,Yd0,Loc),Xd is -Xd0, Yd is -Yd0.
+
+from_as(Loc,AnotherLoc) :- from(Loc,Xd,Yd,A),from(AnotherLoc,Xd,Yd,A),Loc\=AnotherLoc.
+
+as_from(Loc,Xd,Yd,AnotherLoc) :- as_from0(Loc,L), member((Xd,Yd,AnotherLoc),L).
+as_from0(Loc,AList) :- findall((Xd,Yd,A),as_from1(Loc,Xd,Yd,A),L0),sort(L0,AList).
+as_from1(Loc,Xd,Yd,AnotherLoc) :- from(Loc,Xd,Yd,AnotherLoc).
+as_from1(Loc,Xd,Yd,AnotherLoc) :- as(Loc,A), from(A,Xd,Yd,AnotherLoc).
+as_from1(Loc,Xd,Yd,AnotherLoc) :- as_btwn(A,B,Loc),as_from1(A,Xd,Yd,A0),as_from1(B,Xd,Yd,B0),as_btwn(A0,B0,AnotherLoc).
+
+btwn(A,B,Loc) :- btwn0(A,B,Loc).
+btwn(A,B,Loc) :- btwn0(B,A,Loc).
+
+btwn_as(Loc,AnotherLoc) :- findall(A,btwn_as0(Loc,A),L0), sort(L0,L), member(AnotherLoc,L).
+btwn_as0(Loc,AnotherLoc) :- btwn(A,B,Loc),btwn(A,B,AnotherLoc),Loc\=AnotherLoc.
+btwn_as0(Loc,AnotherLoc) :- btwn(Loc,B,L),btwn(AnotherLoc,B,L),Loc\=AnotherLoc.
+btwn_as0(Loc,AnotherLoc) :- btwn(A,Loc,L),btwn(A,AnotherLoc,L),Loc\=AnotherLoc.
+
+as_btwn(A,B,Loc) :- as_btwn0(Loc,L), member((A,B),L).
+as_btwn0(Loc,AList) :- findall((A,B),as_btwn1(A,B,Loc),L0),sort(L0,AList).
+as_btwn1(A,B,Loc) :- as_btwn2(A,B,Loc).
+as_btwn1(A,B,Loc) :- as_btwn2(A,B,L0), as(L0,Loc).
+as_btwn2(A,B,Loc) :- btwn(A,B,Loc).
+as_btwn2(A,B,Loc) :- as(A,A0), btwn(A0,B,Loc).
+as_btwn2(A,B,Loc) :- as(B,B0), btwn(A,B0,Loc).
+
+
+acc([],Acc,Acc2) :- sort(Acc,Acc2).
+acc([Loc|Ls],Acc,Acc2) :- acc(Ls,[Loc|Acc],Acc2).
+
+ask(Loc,X,Y) :- ask(Loc,[],X,Y),!.
+ask(Loc,_,X,Y) :- as_at(Loc,X,Y),!.
+ask(Loc,Acc,X,Y) :- \+ member(Loc,Acc),as_btwn(A,B,Loc),as_from(A,Xd,Yd,A0),as_from(B,Xd,Yd,B0),as_btwn(A0,B0,L0), acc([Loc,A,B,A0,B0],Acc,Acc2), ask(L0,Acc2,X0,Y0), X is X0+Xd, Y is Y0+Yd.
+ask(Loc,Acc,X,Y) :- \+ member(Loc,Acc),as_from(Loc,Xd,Yd,A), acc([Loc],Acc,Acc2), ask(A,Acc2,X0,Y0), X is X0+Xd, Y is Y0+Yd.
+ask(Loc,Acc,X,Y) :- \+ member(Loc,Acc),as_btwn(A,B,Loc), acc([Loc],Acc,Acc2), ask(A,Acc2,Xa,Ya), ask(B,Acc2,Xb,Yb), X is (Xa+Xb)/2, Y is (Ya+Yb)/2.
+ask(Loc,Acc,X,Y) :- \+ member(Loc,Acc),as_btwn(A,Loc,L), acc([Loc],Acc,Acc2), ask(A,Acc2,Xa,Ya), ask(L,Acc2,Xl,Yl), X is Xl*2-Xa, Y is Yl*2-Ya.
+ask(Loc,Acc,X,Y) :- \+ member(Loc,Acc),as_btwn(Loc,B,L), acc([Loc],Acc,Acc2), ask(B,Acc2,Xb,Yb), ask(L,Acc2,Xl,Yl), X is Xl*2-Xb, Y is Yl*2-Yb.
+
+
+part_ii_solution(X,Y) :- ask('X',X,Y).
+
+
+Loc='NDH',(as_at(Loc,X,Y),!;true),as0(Loc,As),(btwn(OtherSide,Loc,Middle);as_btwn0(Loc,Between);as_from0(Loc,From)).
+
+
+foreach((at0(X0,Y0,A),(from0(A,Xd,Yd,L),\+ at0(_,_,L),X is X0+Xd, Y is Y0+Yd;from0(L,Xd,Yd,A),\+ at0(_,_,L),X is X0-Xd, Y is Y0-Yd;at0(X2,Y2,B),((btwn0(A,B,L);btwn0(B,A,L)),\+ at0(_,_,L),X is (X0+X2)/2,Y is (Y0+Y2)/2;(btwn0(L,A,B);btwn0(A,L,B)),\+ at0(_,_,L),X is X2*2-X0,Y is Y2*2-Y0;(btwn0(L,B,A);btwn0(B,L,A)),\+ at0(_,_,L),X is X0*2-X2,Y is Y0*2-Y2))),once((\+ at0(_,_,L),assertz(at0(X,Y,L)),!;true))), findall(_,at0(_,_,_),L0),length(L0,N)
