@@ -1,0 +1,86 @@
+read_file_to_string("i9",String0,[]),
+string_lines(String0,[Line|_]), string_length(Line,W),
+string_length(String0,LS),
+
+%% Part I
+
+once(findnsols(W,X,(X="#",repeat),ListOfSharps)),
+append([ListOfSharps,["\n",String0],ListOfSharps],ListOfStrings),
+atomics_to_string(ListOfStrings,Map0),
+
+map(Map0,Map),
+write(Map),
+
+score(Map, Score).
+
+
+map(From,To) :- map(From,"",To).
+map(Map0,Map0,Map) :-!, split_string(Map0,"\n","",[_|Map2]), append(Map3,[_],Map2), findall(Line,(member(Line0,Map3),string_concat(Line0,"\n",Line)),Map1), atomics_to_string(Map1,Map).
+map(Map,_,Result) :- string_lines(Map,[Line|_]),string_length(Line,W),string_length(Map,LS), findall(N:V/_
+%%  N-V/(I:X0,Iu:Xu,Il:Xl,Ir:Xr,Id:Xd)
+,(between(1,LS,N),I is W+1+N-1,sub_string(Map,I,1,_,X0), Iu is I-W-1,Id is I+W+1,Il is I-1,Ir is I+1, sub_string(Map,Iu,1,_,Xu), sub_string(Map,Id,1,_,Xd), sub_string(Map,Il,1,_,Xl), sub_string(Map,Ir,1,_,Xr), advice(X0,[Xu,Xl,Xr,Xd],V)),ListOfXs0),
+%%  write(ListOfXs0),nl,
+sort(ListOfXs0,ListOfXs), findall(C,(member(_:V/_,ListOfXs),string_chars(V,[C])),Out0), string_chars(Out,Out0), once(findnsols(W,X,(X="#",repeat),ListOfSharps)), atomics_to_string(ListOfSharps,Boundary), atomics_to_string([Boundary,"\n",Out,"\n",Boundary],Map2),
+%write(Map),nl,write(Map2),nl,nl,
+map(Map2,Map,Result).
+
+advice(".",Ways,V) :- once(item_restrict(Ways,V)),!.
+advice(".",[U,L,R,D],V) :- findall(_,(blocked_u(U);blocked_l(L);blocked_r(R);blocked_d(D)),L0), length(L0,2),!, findall(X,(member(X0,[U,L,R,D]),(X0="\n",X="#";X0\="\n",X=X0)),Ways), once(item_2(Ways,V)).
+advice(X,_,X).
+
+blocked_u(B) :- sub_string("#-LJ",_,1,_,B).
+blocked_d(B) :- sub_string("#-F7",_,1,_,B).
+blocked_l(B) :- sub_string("#|J7\n",_,1,_,B).
+blocked_r(B) :- sub_string("#|LF\n",_,1,_,B).
+
+item_restrict([U,_,_,D],"|") :- sub_string("|F7",_,1,_,U), sub_string("|LJ",_,1,_,D).
+item_restrict([_,L,R,_],"-") :- sub_string("-FL",_,1,_,L), sub_string("-7J",_,1,_,R).
+item_restrict([U,L,_,_],"J") :- sub_string("|F7",_,1,_,U), sub_string("-FL",_,1,_,L).
+item_restrict([_,_,R,D],"F") :- sub_string("-7J",_,1,_,R), sub_string("|LJ",_,1,_,D).
+item_restrict([U,_,R,_],"L") :- sub_string("-7J",_,1,_,R), sub_string("|F7",_,1,_,U).
+item_restrict([_,L,_,D],"7") :- sub_string("-FL",_,1,_,L), sub_string("|LJ",_,1,_,D).
+
+item_2([U,_,_,D],"|") :- sub_string(".|F7",_,1,_,U), sub_string(".|LJ",_,1,_,D).
+item_2([_,L,R,_],"-") :- sub_string(".-FL",_,1,_,L), sub_string(".-7J",_,1,_,R).
+item_2([U,L,_,_],"J") :- sub_string(".|F7",_,1,_,U), sub_string(".-FL",_,1,_,L).
+item_2([_,_,R,D],"F") :- sub_string(".-7J",_,1,_,R), sub_string(".|LJ",_,1,_,D).
+item_2([U,_,R,_],"L") :- sub_string(".-7J",_,1,_,R), sub_string(".|F7",_,1,_,U).
+item_2([_,L,_,D],"7") :- sub_string(".-FL",_,1,_,L), sub_string(".|LJ",_,1,_,D).
+item_2(_,".").
+
+
+
+score0('|', 2).
+score0('-', 3).
+score0('F', 5).
+score0('7', 7).
+score0('L', 11).
+score0('J', 13).
+
+score(Data,Score) :-  string_chars(Data,Data0), score(Data0,0,0,[],Score).
+
+score([],_,_,Acc,Score) :- sum_list(Acc,Score).
+score(['\n'|Data],Factor_t,_,Acc,Score) :-!, score(Data,Factor_t+1,0,Acc,Score).
+score([Term|Data],Factor_t,Factor_w,Acc,Score) :- member(Term,['.','#']),!, score(Data,Factor_t,Factor_w+1,Acc,Score).
+score([Term|Data],Factor_t,Factor_w,Acc,Score) :- score0(Term,PrintTime), score(Data,Factor_t,Factor_w+1,[PrintTime*(1+Factor_t*1+Factor_w*1000)|Acc],Score).
+
+
+%% Part ii
+
+read_file_to_string("p9",String0,[]),
+string_lines(String0,[Line|_]), string_length(Line,W),
+string_length(String0,LS),
+
+once(findnsols(W,X,(X="#",repeat),ListOfSharps)),
+append([ListOfSharps,["\n",String0],ListOfSharps],ListOfStrings),
+atomics_to_string(ListOfStrings,Map),
+
+write("<div>"),
+
+foreach((between(1,LS,N),I is W+1+N-1,sub_string(Map,I,1,_,X0), (X0="\n";X0\="\n",Iu is I-W-1,Id is I+W+1,Il is I-1,Ir is I+1, Y is I div (W+1), X is I+1-Y*(W+1), sub_string(Map,Iu,1,_,Xu), sub_string(Map,Id,1,_,Xd), sub_string(Map,Il,1,_,Xl), sub_string(Map,Ir,1,_,Xr), (X0=".",field_class(CS);X0="#",CS="";X0="|",(once(member(".",[Xu,Xd])),border_class(CS);\+ member(".",[Xu,Xd]),CS="");X0="-",(once(member(".",[Xl,Xr])),border_class(CS);\+ member(".",[Xl,Xr]),CS="");X0="F",(once(member(".",[Xr,Xd])),border_class(CS);\+ member(".",[Xr,Xd]),CS="");X0="7",(once(member(".",[Xl,Xd])),border_class(CS);\+ member(".",[Xl,Xd]),CS="");X0="L",(once(member(".",[Xu,Xr])),border_class(CS);\+ member(".",[Xu,Xr]),CS="");X0="J",(once(member(".",[Xu,Xl])),border_class(CS);\+ member(".",[Xu,Xl]),CS="")))), (X0="\n",write("</div><div>");X0\="\n",(format("<span ~w coordinate-x=\"~d\" coordinate-y=\"~d\">~w</span>",[CS,X,Y,X0])))),
+
+write("End of table</div>").
+
+border_class("class=\"border\"").
+
+field_class("class=\"field\"").
