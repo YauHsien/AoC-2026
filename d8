@@ -1,0 +1,33 @@
+sublist(List,Before,Length,Result) :- append(L,List2,List),length(L,Before), append(Result,_,List2),length(Result,Length).
+
+step(Input,Step,Result) :- Before is Step-1,Length = Step,sublist(Input,Before,Length,Part), reverse(Part,Tail), append(Input,Tail,Result).
+
+password(Input,Start,Length,Password,_Properties) :- length(Input,L),L>=Start+Length-1,!, Before is Start-1,sublist(Input,Before,Length,Password).
+password(Input,Start,Length,Password,[step(Step)]) :- step(Input,Step,[_|Result]), Step2 is Step+1, password(Result,Start,Length,Password,[step(Step2)]).
+
+password(String,Start,Length,Password) :- string(String),!, string_codes(String,Input), password(Input,Start,Length,Result), string_codes(Password,Result).
+password(Input,Start,Length,Password) :- password(Input,Start,Length,Password,[step(1)]).
+
+:- N is (1+14_142_136)*14_142_136/2, M = 100_000_000_000_000.
+
+%% Example:
+%% Seed: abcde
+%% Password start: 60
+%% Password length: 8
+
+%% My data:
+%% Seed: hqrnpjkg
+%% Password start: 1244
+%% Password length: 16
+
+password(Seed,Start,Length,Password) :- atom_chars(Seed,Characters), End is Start+Length-1, findall(Char,(between(Start,End,Ith),ith1(Ith,Characters,Char)),Password0), atom_chars(Password,Password0).
+
+ith1(Ith,Digits,Digit) :- length(Digits,DigitsLength), ith1(Ith,Digits,DigitsLength,Digit).
+ith1(Ith,Digits,DigitsLength,Digit) :- length(Digits,DigitsLength), as_jth(Ith,Digits,Ith),!, nth1(Ith,Digits,Digit).
+ith1(Ith,Digits,DigitsLength,Digit) :- length(Digits,DigitsLength), as_jth(Ith,Digits,Jth), ith1(Jth,Digits,DigitsLength,Digit).
+
+as_jth(Ith,Digits,Jth) :- length(Digits,DigitsLength), as_jth(Digits,DigitsLength,Ith,Jth).
+as_jth(Digits,DigitsLength,Ith,Ith) :- length(Digits,DigitsLength), Ith=<DigitsLength,!.
+as_jth(Digits,DigitsLength,Ith,Jth) :- length(Digits,DigitsLength), M is floor(sqrt(2*(Ith-DigitsLength))), M**2+M < 2*(Ith-DigitsLength),!, Jth is (M+1)+(DigitsLength+((M+1)+1)*(M+1)/2-Ith).
+as_jth(Digits,DigitsLength,Ith,Jth) :- length(Digits,DigitsLength), M is floor(sqrt(2*(Ith-DigitsLength))), Jth is M+(DigitsLength+(M+1)*M/2-Ith).
+
