@@ -5,7 +5,7 @@
   .field { background-color: white; border: 1px solid silver; }
   .focus { border: 1px dotted orage; background-color: yellow; }
   .focus-border {  }
-  .null { opacity: 0.3; }
+  .null { opacity: 0.7; }
   .route { border: 1px doted pink; background-color: cyan; }
   .route-color-1 { background-color: magenta; color: white; }
   .route-color-2 { background-color: lightgreen; color: red; }
@@ -28,7 +28,7 @@
   var focused_border;
   var focused_field;
   var color_index = 1;
-  const color_count = 16;
+  const color_count = 15;
   document.addEventListener('DOMContentLoaded', on_content_loaded);
   window.addEventListener('keypress', field_keypressed);
   function on_content_loaded() {
@@ -52,56 +52,57 @@
       document.querySelectorAll('[class~="border"]').forEach(t=>route_from(t));
   }
   function border_clicked(e) {
-      // if (focused_border) focused_border.setAttribute('class', 'border');
-      clean_route(); // Side effect will fulfill the commented above.
-      focused_border = e.target;
-      e.target.setAttribute('class', 'border focus-border');
-      route_from(focused_border);
+      // // if (focused_border) focused_border.setAttribute('class', 'border');
+      // clean_route(); // Side effect will fulfill the commented above.
+      // focused_border = e.target;
+      // e.target.setAttribute('class', 'border focus-border');
+      // //* Those above were deprecated.
+      route_from(e.target, true);
   }
   function clean_route() {
       document.querySelectorAll('[class~="route"]')
 	  .forEach(t=>t.setAttribute('class', t.getAttribute('class').replace(' route','').replace(' focus-border','')));
   }
-  function route_from(b) {
+  function route_from(b, route_again = false) {
       let y = parseInt(b.getAttribute('coordinate-y'));
       let x = parseInt(b.getAttribute('coordinate-x'));
       let me = document.querySelector(`[class~="border"][coordinate-y="${y}"][coordinate-x="${x}"]`);
-      if (me.getAttribute('class').indexOf('route') == -1) {
+      if (route_again || me.getAttribute('class').indexOf('route') == -1) {
           let u = document.querySelector(`[class="field"][coordinate-y="${y-1}"][coordinate-x="${x}"]`);
           let l = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x-1}"]`);
           let r = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x+1}"]`);
           let d = document.querySelector(`[class="field"][coordinate-y="${y+1}"][coordinate-x="${x}"]`);
           let c = me.textContent;
-          color_index = (color_index+2) % color_count;
+          color_index = (color_index+1) % color_count;
           {
               let ul = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x-1}"]`);
               if (ul && ul.getAttribute('class') && ul.getAttribute('class').indexOf(`route-color-${color_index}`) != -1)
-                  color_index = (color_index+3) % color_count;
+                  color_index = (color_index+1) % color_count;
               else {
                  let ld = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x-1}"]`);
                  if (ld && ld.getAttribute('class') && ld.getAttribute('class').indexOf(`route-color-${color_index}`) != -1)
-                     color_index = (color_index+3) % color_count;
+                     color_index = (color_index+1) % color_count;
                  else {
                      let ur = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x+1}"]`);
                      if (ur && ur.getAttribute('class') && ur.getAttribute('class').indexOf(`route-color-${color_index}`) != -1)
-                         color_index = (color_index+3) % color_count;
+                         color_index = (color_index+1) % color_count;
                      else {
                          let rd = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x+1}"]`);
                          if (rd && rd.getAttribute('class') && rd.getAttribute('class').indexOf(`route-color-${color_index}`) != -1)
-                             color_index = (color_index+3) % color_count;
+                             color_index = (color_index+1) % color_count;
               }}}
           }
           if ((c=='|'||c=='J'||c=='L') && u)
-              route('u', b, color_index+1);
+              route('u', b, color_index+1, route_again);
           else if ((c=='-'||c=='7'||c=='J') && l)
-              route('l', b, color_index+1);
+              route('l', b, color_index+1, route_again);
           else if ((c=='-'||c=='F'||c=='L') && r)
-              route('r', b, color_index+1);
+              route('r', b, color_index+1, route_again);
           else if ((c=='|'||c=='F'||c=='7') && d)
-              route('d', b, color_index+1);
+              route('d', b, color_index+1, route_again);
       }
   }
-  function route(from, tile, color_type = 1) {
+  function route(from, tile, color_type = 1, route_again = false) {
       let y = parseInt(tile.getAttribute('coordinate-y'));
       let x = parseInt(tile.getAttribute('coordinate-x'));
       let me = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x}"]`);
@@ -110,71 +111,73 @@
       switch (tile.textContent) {
       case '|':
 	  if (from == 'u') {
-	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]:not([class~="route"]`);
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'u', next = d;
 	  }
 	  else if (from == 'd') {
-	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]:not([class~="route"]`);
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'd', next = u;
 	  }
 	  break;
       case '-':
 	  if (from == 'l') {
-	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]:not([class~="route"]`);
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'l', next = r;
 	  }
 	  else if (from == 'r') {
-	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]:not([class~="route"]`);
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'r', next = l;
 	  }
 	  break;
       case 'F':
 	  if (from == 'r') {
-	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]:not([class~="route"]`);
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'u', next = d;
 	  }
 	  else if (from == 'd') {
-	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]:not([class~="route"]`);
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'l', next = r;
 	  }
 	  break;
       case 'L':
 	  if (from == 'u') {
-	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]:not([class~="route"]`);
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'l', next = r;
 	  }
 	  else if (from == 'r') {
-	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]:not([class~="route"]`);
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'd', next = u;
 	  }
 	  break;
       case '7':
 	  if (from == 'l') {
-	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]:not([class~="route"]`);
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'u', next = d;
 	  }
 	  else if (from == 'd') {
-	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]:not([class~="route"]`);
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'r', next = l;
 	  }
 	  break;
       case 'J':
 	  if (from == 'u') {
-	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]:not([class~="route"]`);
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'r', next = l;
 	  }
 	  else if (from == 'l') {
-	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]:not([class~="route"]`);
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]${route_again?"":":not([class~=\"route\"])"}`);
 	      from = 'd', next = u;
 	  }
 	  break;
       default:
 	  break;
       }
-      if (!me.getAttribute('class') || (me.getAttribute('class').indexOf('field') == -1 && me.getAttribute('class').indexOf('route') == -1))
+      if (!me.getAttribute('class')
+      || (me.getAttribute('class').indexOf('field') == -1 && me.getAttribute('class').indexOf('route') == -1)
+      || route_again && me.getAttribute('class').indexOf('route') != -1)
 	  me.setAttribute('class', `${me.getAttribute('class')} route route-color-${color_type}`);
       if (next)
-	  route(from, next, color_type);
+	  route(from, next, color_type, route_again);
   }
   function field_clicked(e) {
       if (focused_field) focused_field.setAttribute('class', 'field');
@@ -182,7 +185,7 @@
       e.target.setAttribute('class', 'field focus');
   }
   function field_keypressed(e) {
-      if (!wasd_key(e.key) && focused_field) focused_field.textContent = key(e.key);
+      if (!wasd_key(e.key) && focused_field) focused_field.textContent = key(e.key,focused_field.textContent);
   }
   function wasd_key(k) {
       if (focused_field) {
@@ -214,7 +217,7 @@
 	  }
       }
   }
-  function key(k) {
+  function key(k, default_value) {
       switch (k){
       case '\\':
 	  return '|';
@@ -233,6 +236,8 @@
       case 'L':
       case 'J':
 	  return k;
+      case 'w': case 'W': case 'a': case 'A': case 's': case 'S': case 'd': case 'D':
+	  return default_alue;
       default:
 	  return '.';
       }
@@ -266,10 +271,9 @@
 </script>
 <div style="text-align: center">
   <span style="width: 40em;text-align: left;">
-    <p>To put a cursor, click Pink Field.<br/>
+    <p>To put a cursor, click White dot-box; to move the cursor, use W, A, D, or S key..<br/>
       To write answer, type |, -, F, 7, L, or J keys; or to clean the answer, some other key.<br/>
-      To move the cursor, use W, A, D, or S keys.<br/>
-      To trace some route, click black-border box.
+      To trace some route again, click the Bolder box.
     </p>
   </span>
   <button onclick="score()" style="font-weight: bolder;font-size: 22pt;">Score!</button>
