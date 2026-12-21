@@ -1,22 +1,134 @@
 <style>
-  span { border: 1px solid white; display: inline-block; height: 16pt; width: 16pt; text-align: center; }
+  span { border: 1px solid white; display: inline-block; height: 16pt; width: 16pt; text-align: center; user-select: none; }
   .border { border: 1px solid green; }
   .field { background-color: pink; border: 1px solid pink; }
   .focus { border: 1px dotted orage; background-color: yellow; }
+  .focus-border { border: 1px doted orange; background-color: cyan; }
+  .route { border: 1px doted pink; background-color: cyan; }
 </style>
 <script>
+  var focused_border;
   var focused_field;
-  document.addEventListener('DOMContentLoaded', mount_span_event);
+  document.addEventListener('DOMContentLoaded', mount_span_events);
   window.addEventListener('keypress', field_keypressed);
-  function mount_span_event() {
+  function mount_span_events() {
       document.querySelectorAll('span').forEach(t=>{
+	  mount_border_events(t);
 	  mount_field_events(t);
       })
+  }
+  function mount_border_events(t) {
+      if (t.getAttribute('class') == 'border') {
+	  t.addEventListener('click', border_clicked);
+      }
   }
   function mount_field_events(t) {
       if (t.getAttribute('class') == 'field') {
 	  t.addEventListener('click', field_clicked);
       }
+  }
+  function border_clicked(e) {
+      // if (focused_border) focused_border.setAttribute('class', 'border');
+      clean_route(); // Side effect will fulfill the commented above.
+      focused_border = e.target;
+      e.target.setAttribute('class', 'border focus-border');
+      route_from(focused_border);
+  }
+  function clean_route() {
+      document.querySelectorAll('[class~="route"]')
+	  .forEach(t=>t.setAttribute('class', t.getAttribute('class').replace(' route','').replace(' focus-border')));
+  }
+  function route_from(b) {
+      let y = parseInt(focused_border.getAttribute('coordinate-y'));
+      let x = parseInt(focused_border.getAttribute('coordinate-x'));
+      let me = document.querySelector(`[class~="border"][coordinate-y="${y}"][coordinate-x="${x}"]`);
+      let u = document.querySelector(`[class="field"][coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+      let l = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+      let r = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+      let d = document.querySelector(`[class="field"][coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+      let c = me.textContent;
+      if ((c=='|'||c=='J'||c=='L') && u)
+	  route('u', b);
+      else if ((c=='-'||c=='7'||c=='J') && l)
+	  route('l', b);
+      else if ((c=='-'||c=='F'||c=='L') && r)
+	  route('r', b);
+      else if ((c=='|'||c=='F'||c=='7') && d)
+	  route('d', b);
+  }
+  function route(from, tile) {
+      let y = parseInt(tile.getAttribute('coordinate-y'));
+      let x = parseInt(tile.getAttribute('coordinate-x'));
+      let me = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x}"]`);
+      let u, l, r, d;
+      let next;
+      switch (tile.textContent) {
+      case '|':
+	  if (from == 'u') {
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+	      from = 'u', next = d;
+	  }
+	  else if (from == 'd') {
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+	      from = 'd', next = u;
+	  }
+	  break;
+      case '-':
+	  if (from == 'l') {
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+	      from = 'l', next = r;
+	  }
+	  else if (from == 'r') {
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+	      from = 'r', next = l;
+	  }
+	  break;
+      case 'F':
+	  if (from == 'r') {
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+	      from = 'u', next = d;
+	  }
+	  else if (from == 'd') {
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+	      from = 'l', next = r;
+	  }
+	  break;
+      case 'L':
+	  if (from == 'u') {
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+	      from = 'l', next = r;
+	  }
+	  else if (from == 'r') {
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+	      from = 'd', next = u;
+	  }
+	  break;
+      case '7':
+	  if (from == 'l') {
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+	      from = 'u', next = d;
+	  }
+	  else if (from == 'd') {
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+	      from = 'r', next = l;
+	  }
+	  break;
+      case 'J':
+	  if (from == 'u') {
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+	      from = 'r', next = l;
+	  }
+	  else if (from == 'l') {
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+	      from = 'd', next = u;
+	  }
+	  break;
+      default:
+	  break;
+      }
+      me.setAttribute('class', `${me.getAttribute('class')} route`);
+      if (next.getAttribute('class') != 'field')
+	  route(from, next);
   }
   function field_clicked(e) {
       if (focused_field) focused_field.setAttribute('class', 'field');
@@ -48,7 +160,6 @@
 	  default:
 	      break;
 	  }
-	  console.log(`${ny} ${nx}`);
 	  let el = document.querySelector(`[class="field"][coordinate-y="${ny}"][coordinate-x="${nx}"]`);
 	  if (el) {
 	      focused_field.setAttribute('class', 'field');
