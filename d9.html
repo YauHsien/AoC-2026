@@ -36,7 +36,7 @@
   }
   function clean_route() {
       document.querySelectorAll('[class~="route"]')
-	  .forEach(t=>t.setAttribute('class', t.getAttribute('class').replace(' route','').replace(' focus-border')));
+	  .forEach(t=>t.setAttribute('class', t.getAttribute('class').replace(' route','').replace(' focus-border','')));
   }
   function route_from(b) {
       let y = parseInt(focused_border.getAttribute('coordinate-y'));
@@ -65,61 +65,61 @@
       switch (tile.textContent) {
       case '|':
 	  if (from == 'u') {
-	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]:not([class~="route"]`);
 	      from = 'u', next = d;
 	  }
 	  else if (from == 'd') {
-	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]:not([class~="route"]`);
 	      from = 'd', next = u;
 	  }
 	  break;
       case '-':
 	  if (from == 'l') {
-	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]:not([class~="route"]`);
 	      from = 'l', next = r;
 	  }
 	  else if (from == 'r') {
-	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]:not([class~="route"]`);
 	      from = 'r', next = l;
 	  }
 	  break;
       case 'F':
 	  if (from == 'r') {
-	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]:not([class~="route"]`);
 	      from = 'u', next = d;
 	  }
 	  else if (from == 'd') {
-	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]:not([class~="route"]`);
 	      from = 'l', next = r;
 	  }
 	  break;
       case 'L':
 	  if (from == 'u') {
-	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+	      r = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x+1}"]:not([class~="route"]`);
 	      from = 'l', next = r;
 	  }
 	  else if (from == 'r') {
-	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]:not([class~="route"]`);
 	      from = 'd', next = u;
 	  }
 	  break;
       case '7':
 	  if (from == 'l') {
-	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+	      d = document.querySelector(`[coordinate-y="${y+1}"][coordinate-x="${x}"]:not([class~="route"]`);
 	      from = 'u', next = d;
 	  }
 	  else if (from == 'd') {
-	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]:not([class~="route"]`);
 	      from = 'r', next = l;
 	  }
 	  break;
       case 'J':
 	  if (from == 'u') {
-	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+	      l = document.querySelector(`[coordinate-y="${y}"][coordinate-x="${x-1}"]:not([class~="route"]`);
 	      from = 'r', next = l;
 	  }
 	  else if (from == 'l') {
-	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+	      u = document.querySelector(`[coordinate-y="${y-1}"][coordinate-x="${x}"]:not([class~="route"]`);
 	      from = 'd', next = u;
 	  }
 	  break;
@@ -127,7 +127,7 @@
 	  break;
       }
       me.setAttribute('class', `${me.getAttribute('class')} route`);
-      if (next.getAttribute('class') != 'field')
+      if (next)
 	  route(from, next);
   }
   function field_clicked(e) {
@@ -170,12 +170,18 @@
   }
   function key(k) {
       switch (k){
+      case '\\':
+	  return '|';
+      case '_':
+	  return '-';
       case 'f':
 	  return 'F';
       case 'j':
 	  return 'J';
       case 'l':
 	  return 'L';
+      case '|':
+      case '-':
       case 'F':
       case '7':
       case 'L':
@@ -215,8 +221,9 @@
 <div style="text-align: center">
   <span style="width: 40em;text-align: left;">
     <p>To put a cursor, click Pink Field.<br/>
-      To write answer, type F, 7, L, or J keys; or to clean the answer, some other key.<br/>
-      To move the cursor, use W, A, D, or S keys.
+      To write answer, type |, -, F, 7, L, or J keys; or to clean the answer, some other key.<br/>
+      To move the cursor, use W, A, D, or S keys.<br/>
+      To trace some route, click black-border box.
     </p>
   </span>
   <button onclick="score()" style="font-weight: bolder;font-size: 22pt;">Score!</button>
