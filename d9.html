@@ -19,13 +19,60 @@
       }
   }
   function field_clicked(e) {
-      focused_field?.setAttribute('class', 'field');
+      if (focused_field) focused_field.setAttribute('class', 'field');
       focused_field = e.target;
       e.target.setAttribute('class', 'field focus');
-      window.focus();
   }
   function field_keypressed(e) {
-      focused_field?.textContent += 'X';
+      if (!wasd_key(e.key) && focused_field) focused_field.textContent = key(e.key);
+  }
+  function wasd_key(k) {
+      if (focused_field) {
+	  let y = focused_field.getAttribute('coordinate-y');
+	  let x = focused_field.getAttribute('coordinate-x');
+	  let ny = parseInt(y);
+	  let nx = parseInt(x);
+	  switch (k) {
+	  case 'w': case 'W':
+	      ny -= 1;
+	      break;
+	  case 'a': case 'A':
+	      nx -= 1;
+	      break;
+	  case 'd': case 'D':
+	      nx += 1;
+	      break;
+	  case 's': case 'S':
+	      ny += 1;
+	      break;
+	  default:
+	      break;
+	  }
+	  console.log(`${ny} ${nx}`);
+	  let el = document.querySelector(`[class="field"][coordinate-y="${ny}"][coordinate-x="${nx}"]`);
+	  if (el) {
+	      focused_field.setAttribute('class', 'field');
+	      focused_field = el;
+	      el.setAttribute('class', 'field focus');
+	  }
+      }
+  }
+  function key(k) {
+      switch (k){
+      case 'f':
+	  return 'F';
+      case 'j':
+	  return 'J';
+      case 'l':
+	  return 'L';
+      case 'F':
+      case '7':
+      case 'L':
+      case 'J':
+	  return k;
+      default:
+	  return '.';
+      }
   }
   function count(x, y, v) {
       let f = 1 + (x-1) * 1000 + (y-1);
@@ -55,6 +102,12 @@
   }
 </script>
 <div style="text-align: center">
+  <span style="width: 40em;text-align: left;">
+    <p>To put a cursor, click Pink Field.<br/>
+      To write answer, type F, 7, L, or J keys; or to clean the answer, some other key.<br/>
+      To move the cursor, use W, A, D, or S keys.
+    </p>
+  </span>
   <button onclick="score()" style="font-weight: bolder;font-size: 22pt;">Score!</button>
   <span id="score_ph" style="color: green;text-decoration: underline;font-size: 22pt;width: 10em;">Score placeholder</span>
 </div>
