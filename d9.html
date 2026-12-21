@@ -1,23 +1,27 @@
 <style>
   body { width: calc(18pt * 140); }
   span { border: 1px solid white; display: inline-block; width: 16pt; text-align: center; user-select: none; }
-  .border { border: 1px solid black; font-weight: bold; }
-  .field { background-color: white; border: 1px solid silver; color: lightgrey; }
+  .border { font-weight: bolder; }
+  .field { background-color: white; border: 1px solid silver; }
   .focus { border: 1px dotted orage; background-color: yellow; }
   .focus-border {  }
+  .null { opacity: 0.3; }
   .route { border: 1px doted pink; background-color: cyan; }
   .route-color-1 { background-color: magenta; color: white; }
-  .route-color-2 { background-color: orange; color: navy; }
-  .route-color-3 { background-color: gold;  color: blue; }
-  .route-color-4 { background-color: lightgreen; color: red; }
-  .route-color-5 { background-color: navy; color: white; }
-  .route-color-6 { background-color: violet; color: yellow; }
+  .route-color-2 { background-color: lightgreen; color: red; }
+  .route-color-3 { background-color: orange; color: navy; }
+  .route-color-4 { background-color: navy; color: white; }
+  .route-color-5 { background-color: gold;  color: blue; }
+  .route-color-6 { background-color: violet; color: white; }
+  .route-color-7 { background-color: blue; color: yellow; }
+  .route-color-8 { background-color: pink; color: blue; }
+  .route-color-9 { background-color: darkgreen; color: white; }
 </style>
 <script>
   var focused_border;
   var focused_field;
   var color_index = 1;
-  const color_count = 6;
+  const color_count = 9;
   document.addEventListener('DOMContentLoaded', on_content_loaded);
   window.addEventListener('keypress', field_keypressed);
   function on_content_loaded() {
@@ -38,7 +42,7 @@
       }
   }
   function routes_init() {
-      document.querySelectorAll('[class~="border"]').forEach(t=>t.click());
+      document.querySelectorAll('[class~="border"]').forEach(t=>route_from(t));
   }
   function border_clicked(e) {
       // if (focused_border) focused_border.setAttribute('class', 'border');
@@ -52,23 +56,25 @@
 	  .forEach(t=>t.setAttribute('class', t.getAttribute('class').replace(' route','').replace(' focus-border','')));
   }
   function route_from(b) {
-      let y = parseInt(focused_border.getAttribute('coordinate-y'));
-      let x = parseInt(focused_border.getAttribute('coordinate-x'));
+      let y = parseInt(b.getAttribute('coordinate-y'));
+      let x = parseInt(b.getAttribute('coordinate-x'));
       let me = document.querySelector(`[class~="border"][coordinate-y="${y}"][coordinate-x="${x}"]`);
-      let u = document.querySelector(`[class="field"][coordinate-y="${y-1}"][coordinate-x="${x}"]`);
-      let l = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x-1}"]`);
-      let r = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x+1}"]`);
-      let d = document.querySelector(`[class="field"][coordinate-y="${y+1}"][coordinate-x="${x}"]`);
-      let c = me.textContent;
-      color_index = (color_index+1) % color_count;
-      if ((c=='|'||c=='J'||c=='L') && u)
-	  route('u', b, color_index+1);
-      else if ((c=='-'||c=='7'||c=='J') && l)
-	  route('l', b, color_index+1);
-      else if ((c=='-'||c=='F'||c=='L') && r)
-	  route('r', b, color_index+1);
-      else if ((c=='|'||c=='F'||c=='7') && d)
-	  route('d', b, color_index+1);
+      if (me.getAttribute('class').indexOf('route') == -1) {
+	  let u = document.querySelector(`[class="field"][coordinate-y="${y-1}"][coordinate-x="${x}"]`);
+	  let l = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x-1}"]`);
+	  let r = document.querySelector(`[class="field"][coordinate-y="${y}"][coordinate-x="${x+1}"]`);
+	  let d = document.querySelector(`[class="field"][coordinate-y="${y+1}"][coordinate-x="${x}"]`);
+	  let c = me.textContent;
+	  color_index = (color_index+1) % color_count;
+	  if ((c=='|'||c=='J'||c=='L') && u)
+	      route('u', b, color_index+1);
+	  else if ((c=='-'||c=='7'||c=='J') && l)
+	      route('l', b, color_index+1);
+	  else if ((c=='-'||c=='F'||c=='L') && r)
+	      route('r', b, color_index+1);
+	  else if ((c=='|'||c=='F'||c=='7') && d)
+	      route('d', b, color_index+1);
+      }
   }
   function route(from, tile, color_type = 1) {
       let y = parseInt(tile.getAttribute('coordinate-y'));
@@ -140,8 +146,8 @@
       default:
 	  break;
       }
-      if (!me.getAttribute('class') || me.getAttribute('class').indexOf('field') == -1)
-	  me.setAttribute('class', `fuck ${me.getAttribute('class')} route route-color-${color_type}`);
+      if (!me.getAttribute('class') || (me.getAttribute('class').indexOf('field') == -1 && me.getAttribute('class').indexOf('route') == -1))
+	  me.setAttribute('class', `${me.getAttribute('class')} route route-color-${color_type}`);
       if (next)
 	  route(from, next, color_type);
   }
