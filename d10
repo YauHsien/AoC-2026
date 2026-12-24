@@ -1,0 +1,136 @@
+read_file_to_string('i10',String,[]), re_replace('\n\n'/g,' ',String,String0), split_string(String0,' ','',Maps), findall(Lines,(member(Map,Maps),split_string(Map,'\n','',Lines)),Maps0),
+
+member(Map0,Maps0),blocked(Map0,Map),
+foreach(member(Ln2,Map),(write(Ln2),nl)),nl.
+
+blocked(Map0,Map) :- blocked(Map0,[],Map).
+blocked(Map,Map,Map) :-!.
+blocked(Map0,_,Map) :- map(Map0,Map2), blocked(Map2,Map0,Map).
+
+map(Map0,Map) :-
+length(Map0, H),
+nth1(1,Map0,Ln),string_length(Ln, W),
+H2 is H-1,
+W3 is W-2,
+once(findnsols(W,B,(repeat,B="#"),Boundary0)),atomics_to_string(Boundary0,Boundary),
+findall(S0,(between(2,H2,Y),Y0 is Y-1,Y2 is Y+1,nth1(Y0,Map0,Line0),nth1(Y,Map0,Line),nth1(Y2,Map0,Line2),
+findall(F0,(between(1,W3,B),B0 is B-1,B2 is B+1,
+sub_string(Line0,B,1,_,U),sub_string(Line,B0,1,_,L),sub_string(Line,B,1,_,F),sub_string(Line,B2,1,_,R),sub_string(Line2,B,1,_,D),
+field(F,[U,L,R,D],F0)),L0),append([["#"],L0,["#"]],L2),atomics_to_string(L2,S0)),Lines0),
+append([[Boundary],Lines0,[Boundary]],Map).
+
+
+
+
+field(F,[U,L,R,D],"#") :- \+ member(F,["#","S","@"]), findall(T,(member(T,[U,L,R,D]),T="#"),L0), length(L0,3),!.
+field(Field,_,Field).
+
+
+%% Part ii
+
+p10-1
+[r(6),d(6)]
+[d(4),r(4),u(4),r(2),d(6)]
+[d(6),r(6)]
+[r(2),d(4),r(2),d(2),r(2)]
+
+p10-2
+[r(2),d(2),r(2),d(2)]
+[r(2),d(2),r(2),d(2)]
+[d(4),r(4)]
+[r(4),d(4)]
+[d(4),r(4)]
+[d(4),r(4)]
+[r(2),d(2),r(2),d(2)]
+[d(4),r(4)]
+[r(2),d(4),r(2)]
+[d(4),r(4)]
+[d(4),r(4)]
+[r(4),d(2),l(4),d(2),r(4)]
+
+p10-3
+[d(2),r(2),u(2),r(2),d(2),r(2),d(4)]
+[r(6),d(2),l(6),d(2),r(6),d(2)]
+[d(6),r(6)]
+[r(4),d(2),r(2),d(4)]
+[d(4),r(2),d(2),r(4)]
+
+p10-4
+[r(4),d(8),r(6),u(2),r(2),d(2),r(2),d(6)]
+[d(2),r(2),u(2),r(2),d(2),r(2),u(2),r(8),d(2),l(6),d(2),l(6),d(2),l(2),d(4),r(2),d(4),r(4),u(2),l(2),u(2),r(2),u(4),r(2),d(4),r(2),u(4),r(2),d(2),r(2),d(6)]
+[d(14),r(8),u(2),r(6),d(2)]
+
+p10-5
+[d(2),r(4),u(2),r(8),d(2),r(8),u(2),r(14),d(2),l(2),d(4),l(2),d(2),l(2),d(4),r(10),d(2),l(2),d(4),r(2),d(4),l(2),u(2),l(2),d(2),l(2),d(2),l(2),u(4),r(2),u(2),l(2),u(4),l(6),u(2),l(2),u(2),r(2),u(2),r(2),u(2),l(2),u(2),l(4),d(4),l(2),u(2),l(4),u(2),l(2),d(4),r(4),d(2),l(2),d(2),r(4),u(2),r(2),d(4),r(2),d(2),l(4),d(4),l(2),d(2),l(2),d(2),l(2),d(2),r(2),d(2),r(2),u(4),r(4),d(4),l(2),d(4),r(2),d(4),r(2),d(2),r(4),d(2),r(2),u(4),r(2),u(4),l(2),u(2),l(2),u(2),r(2),u(2),r(2),d(2),r(2),d(2),r(2),d(2),l(2),d(2),r(2),d(8),r(2),d(2),r(2),u(6),r(4),d(2),l(2),d(6),r(4),u(14),r(2),d(14)]
+[d(2),r(2),u(2),r(2),d(2),r(2),u(2),r(6),d(2),l(2),d(2),r(2),d(6),l(2),d(4),r(4),d(2),r(2),d(2),r(4),d(4),r(2),d(4),r(2),u(2),r(2),u(2),l(2),u(2),l(2),u(8),r(6),u(8),l(2),u(2),l(2),u(2),r(4),d(2),r(2),u(2),r(2),d(4),r(2),u(2),r(8),u(2),r(4),d(4),l(2),d(2),l(2),u(2),l(2),d(8),l(4),u(4),r(2),u(2),l(4),d(2),l(2),u(2),l(2),d(10),r(2),d(2),r(2),u(2),r(2),u(2),r(4),d(2),l(2),d(2),r(4),u(10),r(2),d(4),r(2),d(2),l(2),d(4),r(2),d(4),l(8),u(2),l(2),d(6),l(2),d(2),r(4),u(2),r(2),d(2),r(4),u(2),r(2),d(14),l(4),d(2),r(2),d(2),r(2),d(2)]
+
+member(File,['p10-1','p10-2','p10-3','p10-4','p10-5']), write(File),nl,
+read_file_to_string(File,String,[]), split_string(String,'\n','',Map), 
+paths(Map,Paths), findall(S,end(Map,S),Shelters),
+foreach((start(Map,Robot), once(route(Robot,Paths,Shelters,Route)), instructions(Route,Instructions)),
+(write(Instructions),nl)), nl,nl,
+findall(Is,(start(Map,Robot), once(route(Robot,Paths,Shelters,Route)), instructions(Route,Is)),Lists),
+broad_mode(Lists,Broad_instructions),
+findall(N0,(member(T0,Broad_instructions),(T0=u(N0);T0=l(N0);T0=r(N0);T0=d(N0))),L0), sum_list(L0,S0),
+write(Broad_instructions),write(S0),nl,nl.
+
+broad_mode(Lists,[]) :- \+ once(member([_|_],Lists)).
+broad_mode(Lists,[Inst|Instructions]) :- findall(I0,member([I0|_],Lists),List0), min_inst(List0,Inst), findall(L2,(member(L0,Lists),consume_inst(Inst,L0,L2)),Lists2),
+broad_mode(Lists2,Instructions).
+
+min_inst(List,Inst) :- findall(W/T,(member(T,List),(T=u(W);T=l(W);T=r(W);T=d(W))),L0), sort(L0,[_/Inst|_]).
+
+consume_inst(Inst,[Inst|List],List) :-!.
+consume_inst(u(N),[u(M)|List],[u(R)|List]) :- !, R is M-N.
+consume_inst(l(N),[l(M)|List],[l(R)|List]) :- !, R is M-N.
+consume_inst(r(N),[r(M)|List],[r(R)|List]) :- !, R is M-N.
+consume_inst(d(N),[d(M)|List],[d(R)|List]) :- !, R is M-N.
+consume_inst(_,List,List).
+
+route(robot(Y,X),_,Shelters,[]) :- member(shelter(Y,X),Shelters),!.
+route(robot(Y,X),Paths,Shelters,[Path|Route]) :- path((Y,X),Paths,Path,(Y2,X2)), findall(P,(member(P,Paths),P\=Path),Paths2),
+route(robot(Y2,X2),Paths2,Shelters,Route).
+
+cdrlu(A,A).
+cdrlu((Y,X),(Y2,X)) :- Y2 is Y+1.
+cdrlu((Y,X),(Y,X2)) :- X2 is X+1.
+cdrlu((Y,X),(Y,X2)) :- X2 is X-1.
+cdrlu((Y,X),(Y2,X)) :- Y2 is Y-1.
+
+path((Y,X),Paths,h(Y2,X2,ToX2),(Y2,ToX2)) :- cdrlu((Y,X),(Y2,X2)), member(h(Y2,X2,ToX2),Paths).
+path((Y,X),Paths,h(Y2,X2,ToX2),(Y2,X2)) :- cdrlu((Y,X),(Y2,ToX2)), member(h(Y2,X2,ToX2),Paths).
+path((Y,X),Paths,v(X2,Y2,ToY2),(ToY2,X2)) :- cdrlu((Y,X),(Y2,X2)), member(v(X2,Y2,ToY2),Paths).
+path((Y,X),Paths,v(X2,Y2,ToY2),(Y2,X2)) :- cdrlu((Y,X),(ToY2,X2)), member(v(X2,Y2,ToY2),Paths). 
+
+instructions([h(_,X,ToX)],[r(R)]) :- R is ToX-X+1.
+instructions([v(_,Y,ToY)],[d(D)]) :- D is ToY-Y+1.
+instructions([Path1,Path2|Route],[Inst|Instructions]) :- instruction(Path1,Path2,Inst,Path0), instructions([Path0|Route],Instructions).
+
+instruction(h(Y,X,ToX),v(ToX,Y2,ToY),r(R),v(ToX,Y2,ToY)) :- Y+1=:=Y2, R is ToX-X+1. % Go right then down
+instruction(v(X,Y,ToY),h(ToY,X,ToX),d(D),h(ToY,X2,ToX)) :- D is ToY-Y+1, X2 is X+1. % Go down then right
+instruction(h(Y,X,ToX),v(ToX,FromY,Y),r(R),v(ToX,FromY,Y2)) :- R is ToX-X+1, Y2 is Y-1. % Go right then up
+instruction(v(ToX,Y,ToY),h(ToY,X,ToX),d(D),h(ToY,X,ToX2)) :- D is ToY-Y+1, ToX2 is ToX-1. % Go down then left
+instruction(h(Y,X,ToX),v(X,Y2,ToY),l(L),v(X,Y2,ToY)) :- Y+1=:=Y2, L is ToX-X+1. % Go left then down
+instruction(v(X,Y,ToY),h(Y2,X,ToX),u(U),h(Y2,X2,ToX)) :- Y-1=:=Y2, U is ToY-Y2+1, X2 is X+1. % Go up then right
+instruction(h(Y,X,ToX),v(X,FromY,Y),l(L),v(X,FromY,Y2)) :- L is ToX-X+1, Y2 is Y-1. % Go left then up
+instruction(v(ToX,Y,ToY),h(Y2,X,ToX),u(U),h(Y2,X,ToX2)) :- Y-1=:=Y2, U is ToY-Y2+1, ToX2 is ToX-1. % Go up then left
+
+start(Map,robot(Y,X)) :- [_,Line|_]=Map, sub_string(Line,B,1,_,'@'), X is B+1, Y is 2.
+end(Map,shelter(Y,X)) :- length(Map,L), L2 is L-1, nth1(L2,Map,Line), sub_string(Line,B,1,_,'S'), X is B+1, Y is L2.
+
+paths(Map,Route) :- paths(1,Map,[],Route).
+paths(_,[],Paths,Paths).
+paths(Y,[Line|Map],Acc,Paths) :- findall(P,find_path(Y,Line,Acc,P),Paths0), findall(New,(member(New,Paths0);member(New,Acc),New=v(X,Y0,_),\+ member(v(X,Y0,_),Paths0);member(New,Acc),New=h(_,_,_)),Acc2), Y2 is Y+1, paths(Y2,Map,Acc2,Paths).
+
+path(Line,From,To) :- string_length(Line,N),sub_string(Line,Before,_,After,R), sub_string(R,0,2,_,TermL),member(TermL,["#.","@.","#S"]), sub_string(R,_,2,0,TermR),member(TermR,[".#",".@","S#"]), From0 is Before+1, Length is N-Before-After-2, N2 is Length-1, forall((between(1,N2,B),sub_string(R,B,1,_,C)),\+ member(C,["@","#"])), From is From0+1, To is From+Length-1.
+
+find_path(Y,Line,Paths,Path) :- string(Line), path(Line,X,X), find_path(Y,dot(Y,X),Paths,Path).
+find_path(Y,Line,Paths,Path) :- string(Line), path(Line,From,To), From=\=To, find_path(Y,h(Y,From,To),Paths,Path).
+%find_path(_,_,Paths,h(Y,X,ToX)) :- member(h(Y,X,ToX),Paths).
+find_path(Y,h(Y,X,ToX),_,h(Y,X,ToX)).
+find_path(Y,dot(Y,X),Paths,v(X,Y,Y)) :- Y0 is Y-1, \+ member(v(X,_,Y0),Paths).
+find_path(Y,dot(Y,X),Paths,v(X,FromY,Y)) :- Y0 is Y-1, member(h(Y0,X,_),Paths), FromY=Y.
+find_path(Y,dot(Y,X),Paths,v(X,FromY,Y)) :- Y0 is Y-1, member(h(Y0,_,X),Paths), FromY=Y. 
+find_path(Y,dot(Y,X),Paths,v(X,FromY,Y)) :- ToY is Y-1, member(v(X,FromY,ToY),Paths).
+find_path(Y,h(Y,X,_),Paths,v(X,FromY,Y)) :- ToY is Y-1, member(v(X,FromY,ToY),Paths).
+find_path(Y,h(Y,_,ToX),Paths,v(ToX,FromY,Y)) :- ToY is Y-1, member(v(ToX,FromY,ToY),Paths).
